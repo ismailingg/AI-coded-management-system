@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>University Login</title>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <header>
+        <h1>University Portal Login</h1>
+    </header>
+    <div class="container">
+        <div class="card" style="max-width: 400px; margin: 2rem auto;">
+            <h3>Sign In</h3>
+            <div id="login-message"></div>
+            <div class="form-group">
+                <label>User ID / Roll Number</label>
+                <input type="text" id="user-id" placeholder="e.g., 23K-0610, FAC001, admin">
+            </div>
+            <div class="form-group">
+                <label>Password</label>
+                <input type="password" id="password" placeholder="Enter password">
+            </div>
+            <button onclick="performLogin()">Login</button>
+        </div>
+    </div>
+    <script src="js/common.js"></script>
+    <script>
+        async function performLogin() {
+            const userId = document.getElementById('user-id').value.trim();
+            const password = document.getElementById('password').value.trim();
+            
+            if (!userId || !password) {
+                alert('Please enter both ID and Password');
+                return;
+            }
+
+            try {
+                const result = await fetchJSON('/api/auth/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ userId, password })
+                });
+
+                // Store user info in Session Storage
+                sessionStorage.setItem('user', JSON.stringify(result.user));
+
+                // Redirect based on Role
+                if (result.user.ROLE === 'STUDENT') {
+                    window.location.href = 'student.html';
+                } else if (result.user.ROLE === 'FACULTY') {
+                    window.location.href = 'faculty.html';
+                } else if (result.user.ROLE === 'ADMIN') {
+                    window.location.href = 'admin.html';
+                } else {
+                    showError('Unknown role', 'login-message');
+                }
+            } catch (err) {
+                showError(err.message, 'login-message');
+            }
+        }
+    </script>
+</body>
+</html>

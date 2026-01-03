@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Faculty Portal</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <style>
+        .tabs { display: flex; border-bottom: 1px solid #ddd; margin-bottom: 1rem; }
+        .tab { padding: 0.5rem 1rem; cursor: pointer; border: 1px solid transparent; border-bottom: none; }
+        .tab.active { background: #f8f9fa; border-color: #ddd; font-weight: bold; border-radius: 4px 4px 0 0; }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Faculty Portal</h1>
+    </header>
+    
+    <nav>
+        <a href="#" onclick="showDashboard()">Dashboard</a>
+        <a href="login.html" onclick="sessionStorage.clear()">Logout</a>
+    </nav>
+
+    <div class="container">
+        
+        <!-- Section List (Dashboard) -->
+        <div id="dashboard-section" class="card" style="display: none;">
+            <h2>Your Assigned Sections</h2>
+            <div id="sections-list"></div>
+        </div>
+
+        <!-- Section Details View (Hidden by default) -->
+        <div id="section-view" class="card" style="display: none;">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <h2 id="course-title">Course Name</h2>
+                <button class="secondary" onclick="showDashboard()">Back to Dashboard</button>
+            </div>
+            <p id="section-info">Section info...</p>
+            
+            <div class="tabs">
+                <div class="tab active" onclick="switchTab('students')">Students & Final Grades</div>
+                <div class="tab" onclick="switchTab('assessments')">Assessments & Marks</div>
+                <div class="tab" onclick="switchTab('attendance')">Attendance</div>
+            </div>
+
+            <div id="faculty-message"></div>
+
+            <!-- Tab 1: Roster -->
+            <div id="tab-students" class="tab-content active">
+                <div id="students-list"></div>
+            </div>
+
+            <!-- Tab 2: Assessments -->
+            <div id="tab-assessments" class="tab-content">
+                <div style="margin-bottom: 1rem; padding: 1rem; background: #f9f9f9; border-radius: 4px; display: flex; justify-content: space-between; align-items: center;">
+                    <div>
+                        <h4>Manage Assessments</h4>
+                        <p class="small-text">Define assessments or use standard scheme.</p>
+                    </div>
+                    <div>
+                        <button class="secondary" onclick="initStandardAssessments()">Load Standard Scheme</button>
+                        <button onclick="showCreateAssessment()">Create Custom</button>
+                    </div>
+                </div>
+                
+                <div id="create-assessment-form" class="card" style="display: none; background: #fff; border: 1px solid #eee; margin-bottom: 1rem;">
+                    <h5>Create New Assessment</h5>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Type</label>
+                            <select id="new-assess-type" onchange="updateAssessmentNamePlaceholder()">
+                                <option value="Assignment">Assignment</option>
+                                <option value="Quiz">Quiz</option>
+                                <option value="Midterm">Midterm</option>
+                                <option value="Final">Final</option>
+                                <option value="Project">Project</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Name</label>
+                            <input type="text" id="new-assess-name" placeholder="e.g. Assignment 1">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Total Marks</label>
+                            <input type="number" id="new-assess-marks" placeholder="10 or 100">
+                        </div>
+                        <div class="form-group">
+                            <label>Weightage (0.0 - 1.0)</label>
+                            <input type="number" id="new-assess-weight" placeholder="e.g. 0.15" step="0.01">
+                        </div>
+                    </div>
+                    <div style="margin-top: 1rem;">
+                        <button onclick="createAssessment()">Create Assessment</button>
+                        <button class="secondary" onclick="document.getElementById('create-assessment-form').style.display='none'">Cancel</button>
+                    </div>
+                </div>
+
+                <div id="assessments-list"></div>
+                <hr>
+                
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                    <h4>Enter Marks</h4>
+                    <button class="primary" onclick="calculateFinalGrades()" style="background-color: #6f42c1;">Calculate & Publish Final Grades</button>
+                </div>
+
+                <div class="form-row">
+                    <select id="mark-assessment">
+                        <option>Select Assessment</option>
+                    </select>
+                </div>
+                <div id="marks-entry-list"></div>
+            </div>
+
+            <!-- Tab 3: Attendance -->
+            <div id="tab-attendance" class="tab-content">
+                <div style="margin-bottom: 1rem;">
+                    <label>Date: </label>
+                    <input type="date" id="attend-date">
+                    <button onclick="loadAttendanceForDate()">Load/Mark Attendance</button>
+                </div>
+                <div id="attendance-list"></div>
+            </div>
+
+        </div>
+
+    </div>
+
+    <script src="js/common.js"></script>
+    <script src="js/faculty.js"></script>
+</body>
+</html>
